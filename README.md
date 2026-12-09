@@ -1,62 +1,47 @@
-# Caderno React
+# Gerenciador de tarefas
 
-Pequena aplicação para estudar JSX, props e listas. Três cartões apresentam os conceitos. Na área de prática, digite um tópico e pressione Enter ou clique em **Adicionar** para ver a lista crescer. Os tópicos ficam em memória enquanto a página está aberta.
+Atividade de React sobre compartilhamento de estado e efeitos. O formulário permite acrescentar tarefas. Marque uma caixa para concluir a tarefa e desmarque para reabri-la. O resumo e o título da aba mostram a mesma quantidade de pendências. O cronômetro exibe minutos e segundos desde a abertura da página. Recarregar a aplicação reinicia a sessão.
+
+[Gerenciador de tarefas no GitHub](https://github.com/SubserviBR59/aplicacao-react/tree/gerenciador-de-tarefas)
 
 ## Como executar
 
-Use Node.js 22.12 ou superior e npm. Na pasta que contém `package.json`, execute:
+Use Node.js 22.12 ou superior. Na pasta que contém o arquivo `package.json`, execute:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Abra o endereço local indicado pelo Vite. Para verificar o código, execute `npm run lint`. Para gerar a versão de produção, execute `npm run build`. Para visualizá-la localmente, use `npm run preview`.
+Abra o endereço exibido pelo Vite. Use `npm run lint` para verificar o código e `npm run build` para gerar a versão de produção.
 
-## Como o projeto está organizado
+## Exercício guiado
 
-O projeto foi criado com o template React do Vite. O exemplo de contador e os logotipos iniciais foram removidos. O arquivo `src/main.jsx` monta a aplicação.
+No commit `aa6aaaf`, a própria Lista mantinha o array de tarefas com `useState` e tratava as mudanças de conclusão. Para permitir que o formulário e o resumo também participassem, movemos esse estado e as operações sobre ele para o ancestral comum, App. O campo de texto e sua mensagem de validação continuam locais ao Formulario.
 
-| Componente | Arquivo em `src/` | Função |
+| Componente | O que recebe ou mantém | O que faz |
 | --- | --- | --- |
-| App | `App/App.jsx` | Usa um Fragment para agrupar cabeçalho, conteúdo e rodapé. Guarda os tópicos em estado e valida cada inclusão. |
-| Header | `components/Header/Header.jsx` | Exibe no cabeçalho o título recebido pela prop `titulo`. |
-| Card | `components/Card/Card.jsx` | Recebe `titulo`, `descricao` e `exemplo`. O App reutiliza o componente para três conceitos. |
-| Lista | `components/Lista/Lista.jsx` | Recebe o array de strings `itens` e usa `.map()` para renderizar um `<li>` por tópico dentro de uma `<ul>`. |
-| Footer | `components/Footer/Footer.jsx` | Exibe o texto de rodapé. |
+| App | Mantém o array de tarefas | Cria e atualiza tarefas. Calcula as pendências a partir do array e sincroniza o título da aba. |
+| Formulario | Recebe a função `onAdicionar` | Valida e remove espaços nas extremidades. Envia o título ao pai ao pressionar Enter ou clicar no botão. |
+| Lista | Recebe `tarefas` e `onAlternar` | Exibe cada tarefa pela sua ID estável. Ao marcar a caixa, envia a ID ao pai. |
+| Cronometro | Mantém os segundos transcorridos | Inicia um intervalo, mede o tempo decorrido e cancela o intervalo ao desmontar. |
 
-Para verificar a validação, tente adicionar apenas espaços ou repetir “Revisar JSX” com letras minúsculas. Em ambos os casos, a tela exibe uma mensagem e preserva a lista. Como cada tópico tem um texto único e não é renomeado, o próprio texto serve como `key` estável.
+## Como verificar na interface
+
+1. Ao abrir a aplicação, a lista e a aba indicam duas tarefas pendentes.
+2. Envie um título em branco. O formulário pede um nome e o contador permanece em dois.
+3. Adicione uma tarefa. A lista e a aba passam a indicar três pendências.
+4. Marque ou desmarque as caixas. O título acompanha a contagem, inclusive no singular e quando chega a zero.
+5. Observe o cronômetro enquanto digita ou conclui tarefas. Ele continua contando a mesma sessão.
 
 ## Reflexão
 
-**Qual é a diferença entre a abordagem imperativa (JavaScript puro/manipulação do DOM) e a declarativa (React). Por que o Virtual DOM otimiza a performance?**
+**O que acontece se omitirmos o array de dependências do useEffect?**
 
-O Virtual DOM é uma representação da interface em memória. Durante a reconciliação, o React compara o resultado da nova renderização com o anterior. As chaves estáveis ajudam a reconhecer os tópicos entre renderizações. Ao acrescentar um tópico ao final da lista, o React pode reaproveitar os elementos existentes e inserir apenas o novo item na lista real. Isso evita reconstruções desnecessárias do DOM, embora a comparação também tenha custo e uma alteração manual específica possa ser igualmente eficiente.
+Sem o array, o React executa o efeito após cada renderização confirmada do componente. Se houver uma função de limpeza, ela roda antes de o efeito ser executado novamente e também quando o componente é desmontado. Se o efeito atualizar um estado que sempre muda, isso pode disparar novas renderizações em sequência.
 
-## Biblioteca de componentes com Tailwind CSS
+No App, `[resumo]` faz o efeito atualizar `document.title` na montagem e quando o texto das pendências muda. No Cronometro, `[]` mantém o mesmo intervalo durante a montagem. O retorno chama `clearInterval`, para que o intervalo pare quando o componente sair da tela. Em desenvolvimento, o Strict Mode faz um ciclo adicional de configuração e limpeza para verificar esse comportamento.
 
-Repositório da atividade: [SubserviBR59/aplicacao-react](https://github.com/SubserviBR59/aplicacao-react).
+**Como funciona o fluxo de dados no lifting state up?**
 
-A aplicação usa Tailwind CSS 3 via PostCSS e Autoprefixer. Em `tailwind.config.js`, a opção `content` inclui `./index.html` e `./src/**/*.{js,jsx,ts,tsx}`. O arquivo `src/main.jsx` importa `src/index.css`, que contém as diretivas `@tailwind base`, `@tailwind components` e `@tailwind utilities`. As variantes usam mapas de classes completas para que o Tailwind as encontre durante o build.
-
-| Componente em `src/components` | Props principais | Exemplo na aplicação |
-| --- | --- | --- |
-| Card | `titulo`, `descricao`, `exemplo`, `categoria`, `variant` | Reaproveita o Card da primeira atividade. As variantes `green`, `orange` e `violet` mudam a borda e a cor do Badge. |
-| Button | `variant`, `type`, `onClick`, `disabled`, `children` | `primary` adiciona um tópico. `danger` remove o último e fica desabilitado quando a lista está vazia. |
-| Badge | `variant`, `children` | Identifica as categorias dos cartões em verde, laranja ou violeta. |
-| Input | `label`, `value`, `onChange`, `variant` | Associa o rótulo ao campo e muda a borda e o foco entre `default`, `error` e `warning`. |
-| Alert | `variant`, `children` | Aplica fundo, texto e borda próprios de `success`, `error` e `warning`, com um rótulo textual para cada estado. |
-
-### Como experimentar os alertas
-
-1. Clique em **Adicionar** com o campo vazio. O alerta vermelho explica o erro.
-2. Digite **Revisar JSX**, já presente na lista inicial. O alerta amarelo avisa sobre a duplicata.
-3. Digite **Estudar Tailwind** e pressione Enter. O tópico aparece na lista e o alerta verde confirma a inclusão.
-
-### Reflexão sobre Tailwind e CSS tradicional
-
-**Quais as vantagens e desvantagens de usar Tailwind CSS em vez de arquivos CSS tradicionais na componentização do React?**
-
-No Button, quem usa o componente escreve `<Button variant="danger">Remover</Button>`. As cores, o espaçamento e os estados de foco e hover ficam definidos em um único lugar. As classes utilitárias tornam rápido testar combinações e ajudam a manter a mesma escala visual em componentes diferentes. Também é possível adaptar o layout à largura da tela no próprio JSX, como na grade dos Cards.
-
-A contrapartida aparece na leitura do componente. Sequências longas de classes ocupam espaço no JSX, exigem familiaridade com o vocabulário do Tailwind e podem se repetir se as variações não forem centralizadas. A aplicação também depende de uma etapa de compilação que detecta as classes utilizadas. Em CSS tradicional, uma classe semântica curta deixa o JSX mais enxuto e pode facilitar uma animação complexa ou uma mudança global de tema. Em troca, é preciso acompanhar os seletores, a cascata e quais componentes cada regra afeta.
+O estado que vários componentes precisam consultar ou modificar fica no pai comum. Neste projeto, os dados descem pelas props: App entrega o array à Lista. Os eventos sobem por funções também passadas por props: Formulario chama `onAdicionar(titulo)` e Lista chama `onAlternar(id)`. App atualiza a única lista de tarefas e o React renderiza a nova versão. Assim, marcar uma caixa altera tanto o item quanto o total de pendências, sem manter contadores independentes nos filhos.

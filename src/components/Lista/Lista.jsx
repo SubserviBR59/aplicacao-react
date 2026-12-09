@@ -1,26 +1,15 @@
-import { useState } from 'react'
-
-const iniciais = [
-  { id: 'ler', titulo: 'Ler o enunciado da atividade', concluida: false },
-  { id: 'testar', titulo: 'Testar o formulário no navegador', concluida: false },
-]
-
-export default function Lista() {
-  const [tarefas, setTarefas] = useState(iniciais)
-
-  function alternar(id) {
-    setTarefas(atuais => atuais.map(tarefa =>
-      tarefa.id === id ? { ...tarefa, concluida: !tarefa.concluida } : tarefa
-    ))
-  }
-
+export default function Lista({ tarefas, onAlternar }) {
   return (
-    <ul className="divide-y divide-stone-200">
+    <ul aria-label="Lista de tarefas" className="divide-y divide-stone-200">
       {tarefas.map(tarefa => (
         <li key={tarefa.id}>
-          <label className="flex cursor-pointer items-center gap-3 py-4">
-            <input type="checkbox" checked={tarefa.concluida} onChange={() => alternar(tarefa.id)} />
-            <span>{tarefa.titulo}</span>
+          <label className="flex cursor-pointer items-center gap-4 py-5">
+            <input type="checkbox" checked={tarefa.concluida}
+              onChange={() => onAlternar(tarefa.id)}
+              className="h-5 w-5 shrink-0 accent-emerald-900" />
+            <span className={tarefa.concluida ? 'break-words text-stone-500 line-through' : 'break-words text-stone-900'}>
+              {tarefa.titulo}
+            </span>
           </label>
         </li>
       ))}
