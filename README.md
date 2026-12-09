@@ -29,10 +29,6 @@ Para verificar a validação, tente adicionar apenas espaços ou repetir “Revi
 
 ## Reflexão
 
-**Explique a diferença entre a abordagem imperativa (JavaScript puro/manipulação do DOM) e a declarativa (React). Por que o Virtual DOM otimiza a performance?**
-
-Na abordagem imperativa, descrevemos os passos para alterar a página. Para acrescentar um tópico, poderíamos localizar a lista com `querySelector`, criar um elemento com `createElement('li')`, preencher seu `textContent` e inseri-lo com `append`.
-
-Na abordagem declarativa, descrevemos como a interface deve aparecer para os dados atuais. Neste projeto, o formulário atualiza o array com `setItens` e o componente Lista declara em JSX que cada string corresponde a um item. Quando o estado muda, o React executa a renderização e sincroniza o DOM com o resultado.
+**Qual é a diferença entre a abordagem imperativa (JavaScript puro/manipulação do DOM) e a declarativa (React). Por que o Virtual DOM otimiza a performance?**
 
 O Virtual DOM é uma representação da interface em memória. Durante a reconciliação, o React compara o resultado da nova renderização com o anterior. As chaves estáveis ajudam a reconhecer os tópicos entre renderizações. Ao acrescentar um tópico ao final da lista, o React pode reaproveitar os elementos existentes e inserir apenas o novo item na lista real. Isso evita reconstruções desnecessárias do DOM, embora a comparação também tenha custo e uma alteração manual específica possa ser igualmente eficiente.
